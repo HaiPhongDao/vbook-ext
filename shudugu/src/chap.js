@@ -1,28 +1,34 @@
 load('config.js');
 
-// Noi dung chuong nam trong <div class="con">, da chia san bang the <p>.
+// Noi dung chuong.
 //
-// CHUONG BI PHAN TRANG. Trang sau co duoi '-<n>' truoc '.html':
-//   /2349/1181835.html    -> 524 ky tu  + link 下一页 -> 1181835-2.html
-//   /2349/1181835-2.html  -> 827        + 下一页 -> -3
-//   /2349/1181835-3.html  -> 547        + 下一页 -> -4
-//   /2349/1181835-4.html  -> 625        + KHONG con 下一页  (trang cuoi)
-//   Tong 2523 ky tu; chi lay trang dau la mat 80% chuong.
+// === DOI CACH LAY 2026-10-08 (cung dot doi domain sang suduguu.com) ===
 //
-// Khac muc luc o mot diem quan trong: trang ngoai pham vi (vd -9.html) tra ve
-// div.con RONG chu khong quay vong ve trang 1, nen vong lap tu dung duoc.
-// Van giu them chan chan "khong them doan nao thi dung" cho chac.
+// TRANG 1 van nam trong HTML tai /<bid>/<chapid>.html, trong <div class="con">.
+//
+// TU TRANG 2 TRO DI site KHONG con de trong HTML nua ma NAP BANG JAVASCRIPT.
+// URL cu /<bid>/<chapid>-<n>.html van ton tai va van tra HTTP 200, nhung div.con
+// RONG - fetch tinh (khong chay JS) chi thay vo. Do la ly do chuong bong nhien
+// chi con ~30% so chu.
+//
+// Endpoint that, tim duoc bang cach doc nhat ky mang khi trinh duyet render:
+//     /i/a.aspx?id=<chapid>&p=<n>&bid=<bid>
+// Goi thang duoc tu HTTP client thuong, KHONG can Referer, khong can cookie.
+//
+// Do tren chuong 51/3194: trang1=2288 + p2=1692 + p3=1548 + p4=2092 = 7620 chu,
+// khop voi 7618 do duoc hoi thang 9 khi site con de noi dung trong HTML.
+//
+// p vuot qua so trang that tra ve RONG -> dieu kien dung sach, khong can doan.
+//
+// BAI HOC: trang tra HTTP 200 va co du the <div class="con"> van co the rong ruot.
+// Phai dem SO CHU, dung tin ma trang thai hay su ton tai cua the.
 let CONTENT_SELECTOR = 'div.con';
+let AJAX_PATH = '/i/a.aspx';
+let MAX_PAGES = 20;
 
-// Do thuc te: site chia MOI chuong thanh dung 4 trang, bat ke chuong dai ngan.
-// De 10 lam bien an toan. Truoc de 20 -> khi vong lap chay vong tron thi ban 20
-// request va vuot qua thoi gian vBook cho phep.
-let MAX_PAGES = 10;
-
-// Tai mot trang, thu lai MOT lan neu hong.
-// Ly do: vBook chi hien duoc Response.error khi script CHAY XONG. Neu script vang
-// hoac het gio, app nuot loi va chi hien "Khong the tai noi dung." - dung cai nguoi
-// dung gap. Nen o day uu tien chay xong voi noi dung thieu hon la de no vang.
+// Tai mot trang, thu lai MOT lan neu hong. vBook chi hien duoc Response.error khi
+// script CHAY XONG; neu script vang hoac het gio thi app nuot loi va chi hien
+// "Khong the tai noi dung.".
 function fetchPage(path) {
     try {
         let doc = getDoc(path);
@@ -38,36 +44,15 @@ function fetchPage(path) {
     }
 }
 
-// Bo duoi '-<n>' de lay URL trang dau, roi tu dung lai tung trang.
-// An toan hon ghep chuoi tuong doi tu href cua the <a>.
+// Bo duoi '-<n>' neu vBook dua vao URL cua mot trang con.
 function basePage(url) {
     return String(url).replace(/-\d+\.html$/, '.html');
 }
 
-function pageUrl(base, n) {
-    return n <= 1 ? base : base.replace(/\.html$/, '-' + n + '.html');
-}
-
-// Link 下一页 co dang '/2349/1181835-3.html'. Lay SO trang trong duoi '-<n>'.
-// Tren trang cuoi khong co the nay -> tra -1.
-// Neu site doi 下一页 thanh link sang chuong khac (khong co duoi -N) thi regex
-// cung khong khop -> dung, dung hon la di lac sang chuong sau.
-function nextPageNum(doc) {
-    let n = -1;
-    doc.select('a').forEach(e => {
-        if (n > 0) {
-            return;
-        }
-        let t = e.text();
-        if (t && t.indexOf('下一页') !== -1) {
-            let href = e.attr('href');
-            let m = href ? href.match(/-(\d+)\.html/) : null;
-            if (m) {
-                n = parseInt(m[1], 10);
-            }
-        }
-    });
-    return n;
+// /<bid>/<chapid>.html -> {bid, chapid}
+function idsFrom(url) {
+    let m = String(url).match(/\/(\d+)\/(\d+)(?:-\d+)?\.html/);
+    return m ? {bid: m[1], chap: m[2]} : null;
 }
 
 // Dong rac hay bi chen giua van ban: ten site, loi keu doc tiep, dieu huong.
@@ -75,7 +60,7 @@ function isJunk(t) {
     if (!t || t.length === 0) {
         return true;
     }
-    if (/速读谷|shudugu|sudugu\.org/i.test(t)) {
+    if (/速读谷|suduguu|shudugu|sudugu/i.test(t)) {
         return true;
     }
     if (/^(上一章|下一章|上一页|下一页|目录|加入书签|推荐本书|返回目录)$/.test(t)) {
@@ -87,13 +72,12 @@ function isJunk(t) {
     return false;
 }
 
-// Gop doan ngan thanh khoi dai cho TTS. Mac dinh TAT - xem NOTES.
+// Gop doan ngan thanh khoi dai cho TTS. Mac dinh TAT.
 // Khi bat, noi bang <br> chu khong phai dau cach, de van con cach dong khi doc mat.
 function merge(parts, min) {
     if (min <= 0) {
         return parts;
     }
-
     let out = [];
     let buf = '';
     for (let i = 0; i < parts.length; i++) {
@@ -109,13 +93,18 @@ function merge(parts, min) {
     return out;
 }
 
-// Lay cac doan cua MOT trang. Tra ve mang rong neu trang khong co noi dung.
-function grabPage(doc) {
+// Lay doan tu mot tai lieu. `scoped` = true thi tim trong div.con (trang 1),
+// false thi lay thang moi the <p> (manh HTML tra ve tu a.aspx khong co div.con).
+function grabParts(doc, scoped) {
     let parts = [];
+    let box = doc;
 
-    let box = doc.select(CONTENT_SELECTOR);
-    if (box.size() === 0) {
-        return parts;
+    if (scoped) {
+        let sel = doc.select(CONTENT_SELECTOR);
+        if (sel.size() === 0) {
+            return parts;
+        }
+        box = sel;
     }
 
     box.select('p').forEach(p => {
@@ -126,81 +115,61 @@ function grabPage(doc) {
         }
     });
 
-    // Khong co the <p> nao -> lay thang text cua ca khoi, tach theo dong
-    if (parts.length === 0) {
-        let raw = box.text();
-        if (raw) {
-            raw.split(/\n+/).forEach(line => {
-                let t = line.trim();
-                if (!isJunk(t)) {
-                    parts.push(t);
-                }
-            });
-        }
-    }
-
     return parts;
 }
 
 function execute(url) {
-    let base = basePage(url);
+    let ids = idsFrom(url);
+    if (!ids) {
+        return Response.error('[chap] Không tách được ID từ: ' + url);
+    }
+
     let all = [];
-    let seen = {};
-    let visited = {};
-    let page = 1;
     let pages = 0;
 
-    while (page > 0 && pages < MAX_PAGES) {
-        // CHONG CHAY VONG TRON. Trang ngoai pham vi co the tra ve lai trang 1 (muc luc
-        // cua site nay da lam dung the). Khi do 下一页 cua no tro ve -2, va vong lap
-        // quay 2->3->4->2->3->4... toi khi cham tran, nhan ve noi dung trung lap va
-        // ban pha site hang chuc request moi chuong -> bi chan IP (302 sang google.com).
-        if (visited[page]) {
-            break;
-        }
-        visited[page] = true;
+    // --- Trang 1: lay tu HTML ---
+    let doc = fetchPage(basePage(url));
+    if (!doc) {
+        return Response.error('[chap] Không tải được chương: ' + abs(basePage(url)));
+    }
+    try {
+        all = grabParts(doc, true);
+    } catch (e) {
+        return Response.error('[chap] Lỗi khi đọc trang 1: ' + e);
+    }
+    pages = 1;
 
-        pages++;
-        let path = pageUrl(base, page);
+    // --- Trang 2 tro di: lay qua a.aspx ---
+    for (let p = 2; p <= MAX_PAGES; p++) {
+        let path = AJAX_PATH + '?id=' + ids.chap + '&p=' + p + '&bid=' + ids.bid;
 
-        let doc = fetchPage(path);
-        if (!doc) {
-            // Mat mang hoac bi chan giua chung: tra ve phan da lay con hon bo trang
+        let d = fetchPage(path);
+        if (!d) {
             console.log('[chap] không tải được ' + path + ', dừng ở ' + all.length + ' đoạn');
             break;
         }
 
-        // Mot trang loi khong duoc phep giet ca chuong: co noi dung thieu van hon
-        // la de script vang roi app hien "Khong the tai noi dung."
         let got = [];
         try {
-            got = grabPage(doc);
+            got = grabParts(d, false);
         } catch (e) {
             console.log('[chap] lỗi khi đọc ' + path + ': ' + e);
             break;
         }
+
+        // Trang vuot qua so trang that tra ve rong -> het chuong
         if (got.length === 0) {
             break;
         }
 
-        // Nhan dang trang bang van tay CA TRANG, khong khu trung tung doan.
-        // Khu trung tung doan se an nham cac cau lap lai hop le trong van ban
-        // (do tren mot chuong that: 110 doan bi con 106).
-        let fp = got.join('');
-        if (seen[fp]) {
-            break;
-        }
-        seen[fp] = true;
-
         for (let i = 0; i < got.length; i++) {
             all.push(got[i]);
         }
-
-        page = nextPageNum(doc);
+        pages++;
     }
 
     if (all.length === 0) {
-        return Response.error('[chap] Không lấy được nội dung: ' + abs(base));
+        return Response.error('[chap] Không lấy được nội dung: ' + abs(basePage(url)));
     }
 
     let min = mergeMin();

@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "id": "qtnames",
+    "name": "Dò tên riêng (QT)",
+    "author": "Poi",
+    "version": "6",
+    "source": "https://www.suduguu.com",
+    "regexp": "(www\\.)?(suduguu\\.com|shudugu\\.org|sudugu\\.org)/\\d+/?",
+    "description": "Dò tên nhân vật, thế lực, chiêu thức chưa có trong từ điển Quick Translator — quét truyện trên suduguu.com và xuất danh sách dán thẳng vào từ điển riêng",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel"
+  },
+  "script": {
+    "home": "home.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "HIT_THRESHOLD": {
+      "title": "Ngưỡng tần suất",
+      "subtitle": "Số lần tối thiểu để giữ một ứng viên. Tự động = tỉ lệ theo lượng văn bản (~1 lần mỗi 40 KB)",
+      "default": "Tự động",
+      "values": ["Tự động", "3", "5", "10", "20", "40"],
+      "mode": "select",
+      "format": "single"
+    }
+  }
+}

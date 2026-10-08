@@ -1,9 +1,20 @@
-// 速读谷 (shudugu.org) - dung chung cho moi script.
+// 速读谷 (suduguu.com) - dung chung cho moi script.
+//
+// DOI DOMAIN 2026-10-08: shudugu.org -> suduguu.com.
+// Chuoi chuyen huong: sudugu.org -> www.shudugu.org -> www.suduguu.com.
+//
+// Trieu chung luc do: CHI tim kiem hong, cac chuc nang khac van chay. Ly do la
+// redirect 301 NUOT MAT query string - '/i/sor.aspx?key=X' bi chuyen thanh
+// '/i/sor.aspx' tran roi tra HTTP 500. Duong dan thuan nhu '/2349/' hay
+// '/zuixin/' thi redirect giu nguyen nen khong lo ra.
+//
+// => Domain chet khong phai luc nao cung lam hong het; no co the chi lam hong
+//    dung nhung URL co tham so. Thay doi domain, dung dua vao redirect.
 //
 // Khac han 69shuba o hai diem lon:
 //   - Site tra ve UTF-8 that (da do: 0 ky tu U+FFFD) -> KHONG can vong do bang ma
 //   - Khong co Cloudflare (server la IIS 10.0) -> khong can cookie clearance
-let BASE_URL = 'https://www.shudugu.org';
+let BASE_URL = 'https://www.suduguu.com';
 
 let UA = 'Mozilla/5.0 (Linux; Android 14; Poco X7 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36';
 

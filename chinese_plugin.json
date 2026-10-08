@@ -19,10 +19,21 @@
       "name": "速读谷 (shudugu)",
       "author": "Poi",
       "path": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/shudugu/plugin.zip",
-      "version": 11,
-      "source": "https://www.shudugu.org",
+      "version": 13,
+      "source": "https://www.suduguu.com",
       "icon": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/shudugu/icon.png",
-      "description": "Đọc truyện raw tiếng Trung giản thể trên 速读谷 (shudugu.org)",
+      "description": "Đọc truyện raw tiếng Trung giản thể trên 速读谷 (suduguu.com)",
+      "type": "chinese_novel",
+      "locale": "zh_CN"
+    },
+    {
+      "name": "Dò tên riêng (QT)",
+      "author": "Poi",
+      "path": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/qtnames/plugin.zip",
+      "version": 6,
+      "source": "https://www.suduguu.com",
+      "icon": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/qtnames/icon.png",
+      "description": "Dò tên nhân vật, thế lực, chiêu thức chưa có trong từ điển Quick Translator — quét truyện trên suduguu.com và xuất danh sách dán thẳng vào từ điển riêng",
       "type": "chinese_novel",
       "locale": "zh_CN"
     }
