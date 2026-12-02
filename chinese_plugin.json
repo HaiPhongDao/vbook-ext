@@ -36,6 +36,18 @@
       "description": "Dò tên nhân vật, thế lực, chiêu thức chưa có trong từ điển Quick Translator — quét truyện trên suduguu.com và xuất danh sách dán thẳng vào từ điển riêng",
       "type": "chinese_novel",
       "locale": "zh_CN"
+    },
+    {
+      "name": "AliceSW (爱丽丝书屋)",
+      "author": "Poi",
+      "path": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/alicesw/plugin.zip",
+      "version": 1,
+      "source": "https://www.alicesw.com",
+      "icon": "https://raw.githubusercontent.com/HaiPhongDao/vbook-ext/main/alicesw/icon.png",
+      "description": "Đọc truyện chữ 18+ tiếng Trung trên AliceSW (爱丽丝书屋)",
+      "tag": "nsfw",
+      "type": "chinese_novel",
+      "locale": "zh_CN"
     }
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "id": "alicesw",
+    "name": "AliceSW (爱丽丝书屋)",
+    "author": "Poi",
+    "version": 1,
+    "source": "https://www.alicesw.com",
+    "regexp": "(https?://)?(www\\.)?alicesw\\.com/(books|read)/\\d+/?",
+    "description": "Đọc truyện chữ 18+ tiếng Trung trên AliceSW (爱丽丝书屋)",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel",
+    "tag": "nsfw",
+    "nsfw": true
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "MERGE_TTS": {
+      "title": "Gộp đoạn cho TTS",
+      "subtitle": "Ít đoạn thì TTS đọc đỡ ngắt, nhưng đọc bằng mắt sẽ thưa dòng hơn",
+      "default": "Giữ nguyên đoạn",
+      "values": ["Giữ nguyên đoạn", "Gộp nhẹ (300)", "Gộp vừa (600)", "Gộp mạnh (1200)"],
+      "mode": "select",
+      "format": "single"
+    }
+  }
+}
