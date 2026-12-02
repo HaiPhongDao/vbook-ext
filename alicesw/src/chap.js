@@ -35,22 +35,14 @@ function execute(url) {
         return Response.error('[chap] Chương này yêu cầu VIP hoặc đăng nhập trên AliceSW.');
     }
 
-    var raw = stripWatermark(res.data.content || '');
-    if (!raw || raw.trim().length === 0) {
+    var rawLines = extractParagraphs(res.data.content || '');
+    if (rawLines.length === 0) {
         return Response.error('[chap] Nội dung chương trống (#' + chapNo + ').');
     }
 
-    var lines = raw.split(/\r?\n/);
     var parts = [];
-    for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].replace(/^\s+|\s+$/g, '');
-        if (line.length > 0) {
-            parts.push(escapeHtml(line));
-        }
-    }
-
-    if (parts.length === 0) {
-        return Response.error('[chap] Không tách được đoạn văn nào từ chương #' + chapNo);
+    for (var i = 0; i < rawLines.length; i++) {
+        parts.push(escapeHtml(rawLines[i]));
     }
 
     var blocks = mergeBlocks(parts, mergeMin());

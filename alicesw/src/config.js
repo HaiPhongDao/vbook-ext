@@ -218,6 +218,80 @@ function escapeHtml(s) {
         .replace(/>/g, '&gt;');
 }
 
+function decodeHtmlEntities(s) {
+    if (!s) {
+        return '';
+    }
+    var map = {
+        'amp': '&',
+        'lt': '<',
+        'gt': '>',
+        'quot': '"',
+        'apos': "'",
+        'nbsp': ' ',
+        'mdash': '—',
+        'ndash': '–',
+        'hellip': '…',
+        'ldquo': '“',
+        'rdquo': '”',
+        'lsquo': '‘',
+        'rsquo': '’',
+        'middot': '·'
+    };
+    return String(s).replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, function(full, code) {
+        if (code.charAt(0) === '#') {
+            var num = (code.charAt(1) === 'x' || code.charAt(1) === 'X')
+                ? parseInt(code.substring(2), 16)
+                : parseInt(code.substring(1), 10);
+            if (!isNaN(num) && num > 0) {
+                if (num <= 0xFFFF) {
+                    return String.fromCharCode(num);
+                }
+                if (num <= 0x10FFFF) {
+                    var cp = num - 0x10000;
+                    return String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+                }
+            }
+            return full;
+        }
+        var lower = code.toLowerCase();
+        return map.hasOwnProperty(lower) ? map[lower] : full;
+    });
+}
+
+// Tách nội dung thành danh sách đoạn văn sạch.
+// AliceSW trả hai dạng content tuỳ truyện:
+//   - Truyện cũ: văn bản thuần ngăn cách bằng \n.
+//   - Truyện mới/import: HTML (<p>...</p>, <br>, <p></p>, entity &gt;/&nbsp;...) không có \n.
+function extractParagraphs(raw) {
+    var text = stripWatermark(raw || '');
+    if (!text) {
+        return [];
+    }
+
+    if (/<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:\s+[^<>]*)?\/?>/.test(text)) {
+        text = text
+            .replace(/<!--[\s\S]*?-->/g, '')
+            .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/?(?:p|div|h[1-6]|li|blockquote|section|article|tr|hr)\b[^>]*>/gi, '\n')
+            .replace(/<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:\s+[^<>]*)?\/?>/g, '');
+        text = decodeHtmlEntities(text);
+    } else if (/&(?:#x[0-9a-fA-F]+|#\d+|nbsp|lt|gt|amp|quot|apos);/i.test(text)) {
+        text = decodeHtmlEntities(text);
+    }
+
+    var lines = text.split(/\r?\n/);
+    var parts = [];
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].replace(/^[\s\u3000\u00A0]+|[\s\u3000\u00A0]+$/g, '');
+        if (line.length > 0) {
+            parts.push(line);
+        }
+    }
+    return parts;
+}
+
 // Đọc tuỳ chọn MERGE_TTS từ plugin.json.config (vBook tiêm thành const).
 function mergeMin() {
     var raw = '';

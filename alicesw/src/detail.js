@@ -21,8 +21,12 @@ function execute(url) {
     var cover = coverUrl(b.cover_url, 480);
     var ongoing = b.status !== 'completed';
 
-    var synopsis = stripWatermark(b.synopsis || '').trim();
-    var description = escapeHtml(synopsis).replace(/\r?\n/g, '<br>');
+    var synParts = extractParagraphs(b.synopsis || '');
+    var escapedSyn = [];
+    for (var sIdx = 0; sIdx < synParts.length; sIdx++) {
+        escapedSyn.push(escapeHtml(synParts[sIdx]));
+    }
+    var description = escapedSyn.join('<br>');
 
     var lines = [];
     if (author) {

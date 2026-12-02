@@ -3,7 +3,7 @@
     "id": "alicesw",
     "name": "AliceSW (爱丽丝书屋)",
     "author": "Poi",
-    "version": 1,
+    "version": 2,
     "source": "https://www.alicesw.com",
     "regexp": "(https?://)?(www\\.)?alicesw\\.com/(books|read)/\\d+/?",
     "description": "Đọc truyện chữ 18+ tiếng Trung trên AliceSW (爱丽丝书屋)",
